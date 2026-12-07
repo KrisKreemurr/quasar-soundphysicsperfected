@@ -14,6 +14,9 @@ Base: upstream branch `26.1` at `ec52156` ("fix #181", mod version 1.17.7, alrea
 - Simple Voice Chat API is `compileOnly` (we don't ship SVC).
 - CI: `.github/workflows/build.yml` builds and uploads the jar.
 
+## 2026-12-07 — Less echo above ground
+- `OpenALEffectsHandler.applyReverbToSource`: reverb strength, weighted strength and late-reverb strength are scaled by the share of rays that did **not** escape to open sky. Upstream only averaged over rays that hit blocks, so outdoors (ground + a few trees) sounded like a cave. Reverb is still one setting for the listener's spot, applied to all sounds (by design: player-cast rays).
+
 ## Planned
 - Jukebox filter: one combined OpenAL filter (wall muffling × Quasium's old-speaker filter); Quasium stops setting/clearing filters when this mod is installed.
 - Create contraptions/subs, LittleTiles partial blocks, our voice chat hooks.

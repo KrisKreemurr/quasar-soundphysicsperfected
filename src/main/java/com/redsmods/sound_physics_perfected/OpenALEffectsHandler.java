@@ -80,6 +80,16 @@ public class OpenALEffectsHandler {
             earlyReflectionDelay = clamp(earlyReflectionDelay, ReverbConstants.MIN_EARLY_REFLECTION_DELAY, ReverbConstants.MAX_EARLY_REFLECTION_DELAY);
             lateReflectionStrength = clamp(lateReflectionStrength, 0.0f, 1.0f);
 
+            // QUASAR: open sky = no echo. Upstream measures reverb strength only over rays that
+            // hit a block, so rays that fly off into the sky are left out and a grassy field with
+            // a few trees reads like a room (every animal echoed above ground). Count the sky rays
+            // as "no reflection": scale the echo by the share of rays that stayed enclosed.
+            // Indoors/caves have almost no sky rays, so they sound the same as before.
+            float enclosedShare = 1.0f - outdoorLeakPercent;
+            reverbStrength *= enclosedShare;
+            weightedReverbStrength *= enclosedShare;
+            lateReflectionStrength *= enclosedShare;
+
             float enclosureFactor = isIndoors ? (1.0f - outdoorLeakPercent) * Config.getInstance().indoorBias :
                     Math.max(0.0f, (reverbStrength - outdoorLeakPercent)) * Config.getInstance().outdoorBias;
             enclosureFactor = clamp(enclosureFactor, 0.0f, 1.0f);
