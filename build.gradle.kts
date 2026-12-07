@@ -72,4 +72,30 @@ tasks.processResources {
         expand(resourceProps)
         filteringCharset = "UTF-8"
     }
+
+    // QUASAR: upstream wrote its lang files as nested JSON and relied on the fletching-table plugin to
+    // flatten them. The ModDevGradle port dropped that plugin, and Minecraft refuses a whole language
+    // file that has nested objects, so every mod's text showed up as raw keys. Flatten them here:
+    // keys are joined with '.', and a child key equal to its parent's key names the parent itself.
+    doLast {
+        fun flatten(prefix: String, value: Any?, out: MutableMap<String, Any?>) {
+            if (value is Map<*, *>) {
+                for ((k, v) in value) {
+                    val key = k.toString()
+                    val full = when {
+                        prefix.isEmpty() -> key
+                        key == prefix.substringAfterLast('.') && v !is Map<*, *> -> prefix
+                        else -> "$prefix.$key"
+                    }
+                    flatten(full, v, out)
+                }
+            } else out[prefix] = value
+        }
+        destinationDir.walkTopDown().filter { it.isFile && it.path.replace('\\', '/').contains("/lang/") && it.name.endsWith(".json") }.forEach { f ->
+            val parsed = groovy.json.JsonSlurper().parse(f, "UTF-8") as Map<*, *>
+            val flat = linkedMapOf<String, Any?>()
+            flatten("", parsed, flat)
+            f.writeText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(flat)), Charsets.UTF_8)
+        }
+    }
 }
