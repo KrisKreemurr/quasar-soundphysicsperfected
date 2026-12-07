@@ -7,9 +7,12 @@ license = "${license}"
 modId = "${id}"
 version = "${version}"
 displayName = "${name}"
-authors = "RedLife"
+authors = "RedLife (Quasar MC fork: KrisKreemurr)"
 description = "${description}"
 logoFile = "assets/${id}/icon.png"
+
+[[mixins]]
+config = "sound_physics_perfected.mixins.json"
 
 [["dependencies.${id}"]]
 modId = "neoforge"
