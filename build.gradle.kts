@@ -52,22 +52,24 @@ dependencies {
     compileOnly("de.maxhenkel.voicechat:voicechat-api:${property("deps.voicechat_api_version")}")
 }
 
+// Read project properties here (inside the task block, property() would look on the task).
+val resourceProps = mapOf(
+    "id" to modId,
+    "name" to project.property("mod.name").toString(),
+    "version" to modVersion,
+    "description" to project.property("mod.description").toString(),
+    "issues" to project.property("mod.issues").toString(),
+    "license" to project.property("mod.license").toString(),
+    "mcdep" to project.property("minecraft_version_range").toString(),
+    "forge_version" to neoVersion,
+    "yacl_version" to yaclVersion,
+)
+
 tasks.processResources {
-    val props = mapOf(
-        "id" to modId,
-        "name" to property("mod.name"),
-        "version" to modVersion,
-        "description" to property("mod.description"),
-        "issues" to property("mod.issues"),
-        "license" to property("mod.license"),
-        "mcdep" to property("minecraft_version_range"),
-        "forge_version" to neoVersion,
-        "yacl_version" to yaclVersion,
-    )
-    inputs.properties(props)
+    inputs.properties(resourceProps)
 
     filesMatching(listOf("META-INF/neoforge.mods.toml", "**/lang/en_us.json")) {
-        expand(props)
+        expand(resourceProps)
         filteringCharset = "UTF-8"
     }
 }
