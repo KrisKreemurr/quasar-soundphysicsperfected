@@ -291,6 +291,14 @@ public class RaycastingHelper {
             else
                 baseVolume = ((RedSoundInstance) originalSound).original.getVolume();
 
+            // Quasar: a sound played (or faded) to silence stays silent. The volume floors below used to make
+            // zero-volume sounds audible (e.g. Create trains "chugging" while parked: steam puffs at volume 0).
+            if (baseVolume < 0.001f) {
+                if (originalSound instanceof RedTickableInstance)
+                    ((RedTickableInstance) originalSound).setTargetVolume(0);
+                return;
+            }
+
             float confidenceMultiplier;
             float attenuationMultiplier = 1;
             if (Config.getInstance().attenuationType == RedsAttenuationType.VERCIDIUM_INVERSE_SQUARE) {
@@ -354,6 +362,10 @@ public class RaycastingHelper {
                 baseVolume = ((RedTickableInstance) originalSound).getOriginalVolume();
             else
                 baseVolume = ((RedSoundInstance) originalSound).original.getVolume();
+
+            // Quasar: no muffled copy of a silent one-shot sound (see playAveragedSoundWithAdjustments)
+            if (baseVolume < 0.001f && !(originalSound instanceof RedTickableInstance))
+                return;
 
             float confidenceMultiplier;
             float attenuationMultiplier = 1;
